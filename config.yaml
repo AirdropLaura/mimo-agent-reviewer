@@ -1,0 +1,51 @@
+# MiMo Agent Reviewer Configuration
+model:
+  primary: mimo-2.5-large
+  fallback: mimo-2.5-small
+  base_url: https://api.xiaomimimo.com/v1
+  api_key: ""  # Set via MIMO_API_KEY env var
+
+agents:
+  scanner:
+    modules:
+      - sql_injection
+      - xss
+      - ssrf
+      - secrets
+      - crypto
+      - deps
+      - race_condition
+      - path_traversal
+      - insecure_deserialization
+      - broken_auth
+      - sensitive_data_exposure
+      - xxe
+    parallel: true
+    max_workers: 4
+
+  reviewer:
+    depth: deep  # deep | standard | quick
+    context_window: 32000
+    chain_of_thought: true
+    focus_areas:
+      - security
+      - performance
+      - architecture
+      - best_practices
+
+  fixer:
+    auto_commit: false
+    test_generation: true
+    max_patch_size: 500
+    verify_fixes: true
+
+consensus:
+  min_agreement: 2  # out of 3 agents must agree
+  confidence_threshold: 0.75
+  dedup_similarity: 0.85
+
+output:
+  format: markdown  # markdown | json | sarif
+  severity_filter: medium  # Show medium+ findings
+  include_code_snippets: true
+  max_findings: 100
